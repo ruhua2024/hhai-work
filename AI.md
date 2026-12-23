@@ -12,9 +12,46 @@
 
 ### A. 帮用户安装到当前项目
 
-先用 `pwd` 确认在用户的项目根目录，然后运行。
+先用 `pwd` 确认在用户的项目根目录。
 
 > 🌐 **网络说明**：如果用户不能科学上网 / 访问不了 GitHub，**优先用 Gitee**（国内速度也更快）。
+
+**两种方式任选，推荐方式 1（纯数据安装，不用执行下载脚本）：**
+
+#### 方式 1：纯数据安装（推荐）
+
+用 Read / Write 工具把模板文件写进 `.claude/`，或从仓库页面复制。模板只有 10 个纯文本 Markdown 文件
+（都在 `templates/` 下）：
+
+```
+memory/MEMORY.md
+memory/current.md
+memory/extract-rules.md
+skills/soul/SKILL.md
+skills/soul/references/DIARY.md
+skills/save-memory/SKILL.md
+skills/spec-solver/SKILL.md
+skills/yd/SKILL.md
+skills/add/SKILL.md
+skills/add/REFERENCE.md
+```
+
+按需逐个拉取（不依赖 unzip / tar）：
+
+- **Gitee**（优先）：`https://gitee.com/candlesmeet_0/hhai-work/raw/main/templates/<文件>`
+- **GitHub**：`https://raw.githubusercontent.com/ruhua2024/hhai-work/main/templates/<文件>`
+
+如果已经下载 / 解压了仓库压缩包，用幂等命令复制（**不覆盖已有文件**）：
+
+```bash
+mkdir -p .claude/memory/archive .claude/memory/facts .claude/memory/lessons .claude/memory/preferences
+cp -rn templates/memory/. .claude/memory/
+cp -rn templates/skills/. .claude/skills/
+```
+
+（`archive/`、`facts/`、`lessons/`、`preferences/` 是空目录，`mkdir -p` 建好即可。）
+
+#### 方式 2：一行命令安装（脚本）
 
 ```bash
 # Gitee（国内 / 访问不了 GitHub 时优先用这个）
@@ -27,15 +64,26 @@ curl -fsSL https://raw.githubusercontent.com/ruhua2024/hhai-work/main/install.sh
 bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh) --skills=soul,save-memory
 ```
 
-网络不能用时，**手动安装**：把仓库里的 `templates/memory/` 复制到项目 `.claude/memory/`，
-`templates/skills/` 复制到项目 `.claude/skills/`（同名文件不要覆盖用户已有的）。
+> 🔎 **脚本可审查**：`install.sh` 只做「按 Gitee → GitHub 顺序下载仓库压缩包并调用 `scripts/init.sh`」；
+> `scripts/init.sh` 只做「逐文件复制到 `.claude/`（已存在跳过）」，不执行其他操作，可加 `--dry-run` 先看会做什么。
+> 固定链接（可先 Read 再运行）：
+> - `https://gitee.com/candlesmeet_0/hhai-work/raw/main/scripts/init.sh`
+> - `https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh`
+> （GitHub 版把域名换成 `raw.githubusercontent.com/ruhua2024/hhai-work/main/` 即可）
 
-安装后项目里会多出：
+#### 安装后
+
+项目里会多出：
 
 - `.claude/memory/` — 记忆系统：`MEMORY.md`（索引）/ `current.md`（当前会话）/ `extract-rules.md`（抽取规则）/ `archive/` / `facts/` / `lessons/` / `preferences/`
 - `.claude/skills/` — 5 个技能：`soul` / `save-memory` / `spec-solver` / `yd` / `add`
+- `.claude/hhai-work.lock.json` — 版本清单：记录安装了哪些模板文件 + 各自 SHA256 + 时间（以后更新对比用）
 
-**安装默认不覆盖已存在的文件**（用户的记忆和定制会被保留）；要覆盖才加 `--force`。
+需要告诉用户的事：
+
+- **新技能要新开会话才能看到**：Claude Code 在会话启动时加载技能列表——提醒用户**新开一个会话（或重启 Claude Code）**再输入 `/soul`
+- **`.claude/` 与 git**：用 `git check-ignore .claude` 看看是否被忽略——忽略 = 记忆/人格仅本地保留；没忽略 = 会随仓库提交（团队共享）。**默认不要擅自改用户的 `.gitignore`**，把现状告诉用户即可
+- **不覆盖**：默认不覆盖已存在的文件（要覆盖才加 `--force`）；已有同名但内容不同的文件会提示「内容与模板不同 — 如需对比请手动 diff」；发现模板外 / 名称近似的已有技能会提示「可能功能重叠，请自行选择保留哪个」
 
 ### B. 完成 soul 专业化（安装后第一次）
 
@@ -44,7 +92,8 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 1. **自主调研项目**：读 README / 目录结构 / 配置文件 / 核心代码，弄清项目是干什么的、技术栈、你该承担什么角色
 2. **采访式对话**（一次问 1-2 个，能用 AskUserQuestion 就用）：名字、角色、性格和说话风格、做事原则 / 禁忌
 3. **写回 soul**：把结果写入 `.claude/skills/soul/SKILL.md` 的身份卡和做事原则，删掉占位示例
-4. 告诉用户「soul 已完成专业化」并展示新人格
+4. **顺手定制抽取规则**：打开 `.claude/memory/extract-rules.md`，根据调研到的项目技术栈，把三个表格里的示例关键词换成本项目相关的初始关键词（把「（补充你的领域关键词）」这类占位替掉）
+5. 告诉用户「soul 已完成专业化」并展示新人格
 
 ### C. 日常使用
 
@@ -65,6 +114,7 @@ hhai-work 有新版本时，由**你来完成更新**：
 1. 先在用户的项目根目录重新运行安装命令（Gitee 优先，命令见上面 A 节）——
    新版本**新增**的文件会自动补上，已有文件不会被覆盖
 2. **自己合并已有文件的更新**（安装脚本不会覆盖已存在文件）：
+   - 可参考 `.claude/hhai-work.lock.json`（上次安装的文件与 SHA256）和远端 `templates/` 对比
    - 从远端获取 `templates/` 下的模板文件（下载仓库压缩包，或按需用 raw 地址读取）
    - 与项目 `.claude/` 下的同名文件逐个对比，把模板里的**新改动**合并进来
    - **必须保留用户的定制**：
@@ -80,6 +130,8 @@ hhai-work 有新版本时，由**你来完成更新**：
 - 记忆、技能、模板都是纯文本 Markdown；索引文件（`MEMORY.md`）只放一行一条的指针，正文放 `archive/` 或分片
 - 不要把密码、密钥、Token、数据库连接串写进记忆文件或方案文档
 - 用户已经有同名文件时**不覆盖**（除非用户明确要求 `--force`）
+- **兼容边界**：技能格式（`.claude/skills/` + SKILL.md frontmatter）是 Claude Code 规范；
+  其他 AI 工具下至少可以安装并使用记忆系统（`.claude/memory/` 纯 Markdown），技能需手动适配到各自规则文件
 
 ## 给人看的文档（如需了解背景）
 

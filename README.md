@@ -52,7 +52,7 @@
 它不是什么：
 - ❌ 不是框架、不是 SDK，**没有任何运行时代码**，不增加项目依赖；
 - ✅ 只是 `.claude/` 下的一组 **Markdown 技能 + 记忆模板**，任何能读文件的 AI 都能用；
-- 🎯 优先面向 **Claude Code**（`.claude/skills` + `.claude/memory`），其他工具可以手动搬运同一套结构。
+- 🎯 优先面向 **Claude Code**（`.claude/skills` + `.claude/memory`）完整支持：技能自动发现、`/soul` 等斜杠命令；其他 AI 工具（Cursor、Codex 等）至少可以用同一套记忆系统（纯 Markdown 文件），技能需手动把规则写进各自的规则文件——详见 [CUSTOMIZE.md](CUSTOMIZE.md)。
 
 ## 开始之前
 
@@ -90,6 +90,8 @@
 ```text
 完整阅读我的项目、理解我的项目要干什么，然后把 `.claude/skills/soul/SKILL.md` 的身份卡改写成适合这个项目的人格。
 ```
+
+> 💡 装好后如果当前 Claude Code 会话里看不到新技能，**新开一个会话**（或重启 Claude Code）即可。
 
 ## 常见使用方法
 

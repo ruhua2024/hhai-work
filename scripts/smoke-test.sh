@@ -15,7 +15,8 @@ fail() { FAIL=$((FAIL + 1)); echo "❌ $1"; }
 
 TMP_TARGET="$(mktemp -d)"
 TMP_SKILLS="$(mktemp -d)"
-cleanup() { rm -rf "$TMP_TARGET" "$TMP_SKILLS"; }
+TMP_DRY="$(mktemp -d)"
+cleanup() { rm -rf "$TMP_TARGET" "$TMP_SKILLS" "$TMP_DRY"; }
 trap cleanup EXIT
 
 echo "== 1. 模板文件齐全 =="
@@ -54,6 +55,14 @@ for f in memory/MEMORY.md memory/current.md memory/extract-rules.md \
 done
 
 echo ""
+echo "== 3.5 版本清单 lock 文件 =="
+if [ -f "$TMP_TARGET/.claude/hhai-work.lock.json" ] && grep -q '"template": "hhai-work"' "$TMP_TARGET/.claude/hhai-work.lock.json"; then
+  pass "已写入版本清单 .claude/hhai-work.lock.json"
+else
+  fail "缺少版本清单 .claude/hhai-work.lock.json"
+fi
+
+echo ""
 echo "== 4. 幂等：重复运行不覆盖已有文件 =="
 echo "我的记忆" > "$TMP_TARGET/.claude/memory/current.md"
 bash "$ROOT_DIR/scripts/init.sh" "$TMP_TARGET" >/dev/null
@@ -70,6 +79,15 @@ if [ -d "$TMP_SKILLS/.claude/skills/soul" ] && [ -d "$TMP_SKILLS/.claude/skills/
   pass "--skills 只安装指定技能"
 else
   fail "--skills 行为不符合预期"
+fi
+
+echo ""
+echo "== 6. --dry-run 不写入任何文件 =="
+bash "$ROOT_DIR/scripts/init.sh" --dry-run "$TMP_DRY" >/dev/null
+if [ ! -d "$TMP_DRY/.claude" ]; then
+  pass "--dry-run 不写入文件"
+else
+  fail "--dry-run 写入了文件"
 fi
 
 echo ""
