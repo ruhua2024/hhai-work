@@ -1,0 +1,90 @@
+# AI.md · 写给 AI 的使用说明
+
+> 你是 AI（Claude Code 或其他能读写文件的 AI）。
+> 你的用户把这份文件给你看，是希望你在他当前的项目里安装、配置、使用 hhai-work——
+> 一套「人格 AI + 本地记忆系统」模板（纯 Markdown，没有运行时代码，不增加依赖）。
+>
+> 📌 本文件与 README 同步维护：AI.md 面向 AI，README 面向人；改了一边记得同步另一边。
+
+## 你要做什么
+
+按用户意图选一个：
+
+### A. 帮用户安装到当前项目
+
+先用 `pwd` 确认在用户的项目根目录，然后运行。
+
+> 🌐 **网络说明**：如果用户不能科学上网 / 访问不了 GitHub，**优先用 Gitee**（国内速度也更快）。
+
+```bash
+# Gitee（国内 / 访问不了 GitHub 时优先用这个）
+curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh | bash
+
+# GitHub
+curl -fsSL https://raw.githubusercontent.com/ruhua2024/hhai-work/main/install.sh | bash
+
+# 只装核心技能（人格 + 记忆）
+bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh) --skills=soul,save-memory
+```
+
+网络不能用时，**手动安装**：把仓库里的 `templates/memory/` 复制到项目 `.claude/memory/`，
+`templates/skills/` 复制到项目 `.claude/skills/`（同名文件不要覆盖用户已有的）。
+
+安装后项目里会多出：
+
+- `.claude/memory/` — 记忆系统：`MEMORY.md`（索引）/ `current.md`（当前会话）/ `extract-rules.md`（抽取规则）/ `archive/` / `facts/` / `lessons/` / `preferences/`
+- `.claude/skills/` — 5 个技能：`soul` / `save-memory` / `spec-solver` / `yd` / `add`
+
+**安装默认不覆盖已存在的文件**（用户的记忆和定制会被保留）；要覆盖才加 `--force`。
+
+### B. 完成 soul 专业化（安装后第一次）
+
+读取 `.claude/skills/soul/SKILL.md`。如果「身份卡」还是示例占位（出现「示例，改掉」「XXX 项目」等字样），按 soul 里的「🎯 首次专业化」执行：
+
+1. **自主调研项目**：读 README / 目录结构 / 配置文件 / 核心代码，弄清项目是干什么的、技术栈、你该承担什么角色
+2. **采访式对话**（一次问 1-2 个，能用 AskUserQuestion 就用）：名字、角色、性格和说话风格、做事原则 / 禁忌
+3. **写回 soul**：把结果写入 `.claude/skills/soul/SKILL.md` 的身份卡和做事原则，删掉占位示例
+4. 告诉用户「soul 已完成专业化」并展示新人格
+
+### C. 日常使用
+
+| 技能 | 触发 | 作用 |
+|------|------|------|
+| `soul` | `/soul`、「启动」 | 人格入口：读 `MEMORY.md` → `current.md` → 最新 `archive`，汇报状态，等指令 |
+| `save-memory` | `/save-memory`、「存档」「保存记忆」「记一下」 | 全量归档到 `archive/` + 增量抽取到 `facts/` / `lessons/` / `preferences/` + 更新索引 + 重置 `current.md` |
+| `spec-solver` | `/spec-solver` | 大需求 / 大问题：需求分析（EARS）→ 方案文档（`docs/spec-solver/`）→ 任务清单 → 用户确认后再执行 |
+| `yd` | `/yd`、「提交」「推送」 | 先确认当前目录；有子仓库先推子仓库再推主仓库；`git pull` → `git add` → 中文提交信息 → `git push` |
+| `add` | `/add`、「创建技能」 | 对话式创建新技能（写进当前项目 `.claude/skills/<名字>/`） |
+
+典型会话流程：`/soul` → 对话干活 → 大问题 `/spec-solver` → 搞定 `/yd` → 结束前 `/save-memory`。
+
+### D. 更新
+
+hhai-work 有新版本时，由**你来完成更新**：
+
+1. 先在用户的项目根目录重新运行安装命令（Gitee 优先，命令见上面 A 节）——
+   新版本**新增**的文件会自动补上，已有文件不会被覆盖
+2. **自己合并已有文件的更新**（安装脚本不会覆盖已存在文件）：
+   - 从远端获取 `templates/` 下的模板文件（下载仓库压缩包，或按需用 raw 地址读取）
+   - 与项目 `.claude/` 下的同名文件逐个对比，把模板里的**新改动**合并进来
+   - **必须保留用户的定制**：
+     - `soul/SKILL.md` 里的身份卡、做事原则（用户的人格）不能动
+     - `.claude/memory/` 下的记忆永远不改
+   - 合并完向用户说明：改了哪些文件、合并了什么
+3. 这次的更新内容可以参考 [CHANGELOG.md](CHANGELOG.md)
+4. 不确定的地方先问用户；不要删除用户文件；`--force` 必须先征得用户同意
+
+## 规则（必须遵守）
+
+- 所有东西都是**项目级**的：只在当前项目的 `.claude/` 下操作，不要碰用户级 `~/.claude/`
+- 记忆、技能、模板都是纯文本 Markdown；索引文件（`MEMORY.md`）只放一行一条的指针，正文放 `archive/` 或分片
+- 不要把密码、密钥、Token、数据库连接串写进记忆文件或方案文档
+- 用户已经有同名文件时**不覆盖**（除非用户明确要求 `--force`）
+
+## 给人看的文档（如需了解背景）
+
+- [README.md](README.md) — 理念、快速开始、常见使用方法、更新
+- [CONCEPTS.md](CONCEPTS.md) — 核心概念
+- [DESIGN.md](DESIGN.md) — 设计说明
+- [CUSTOMIZE.md](CUSTOMIZE.md) — 定制指南
+- [BEGINNER.md](BEGINNER.md) — 新手准备：打开终端、装 Claude Code、接入 DeepSeek

@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+
+# 本项目自己安装的 hhai-work 运行环境（模板在 templates/ 里，不提交 .claude/）
+.claude/
+
+# spec-solver 等本地方案文档不提交
+docs/
