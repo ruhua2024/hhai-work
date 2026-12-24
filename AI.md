@@ -66,6 +66,7 @@ do
   if [ ! -e ".claude/$f" ]; then curl -fsSL "$BASE/$f" -o ".claude/$f"; else echo "skip: $f"; fi
 done
 mkdir -p .claude/memory/archive .claude/memory/facts .claude/memory/lessons .claude/memory/preferences
+touch .claude/memory/archive/.gitkeep .claude/memory/facts/.gitkeep .claude/memory/lessons/.gitkeep .claude/memory/preferences/.gitkeep
 ```
 
 如果已经下载 / 解压了仓库压缩包，用幂等命令复制（**不覆盖已有文件**）：
@@ -76,7 +77,7 @@ cp -rn templates/memory/. .claude/memory/
 cp -rn templates/skills/. .claude/skills/
 ```
 
-（`archive/`、`facts/`、`lessons/`、`preferences/` 是空目录，`mkdir -p` 建好即可。）
+（`archive/`、`facts/`、`lessons/`、`preferences/` 是空目录：git 不跟踪空目录，所以 `mkdir -p` 后要顺手 `touch` 一个 `.gitkeep`，否则提交推送后这 4 个目录会消失。）
 
 下载完后顺手生成版本清单 `.claude/hhai-work.lock.json`（以后更新对比用）：对上面 10 个文件逐个算 SHA256（`shasum -a 256 .claude/<文件>`，Linux 用 `sha256sum`），写成如下格式：
 
@@ -101,7 +102,7 @@ cp -rn templates/skills/. .claude/skills/
 }
 ```
 
-（`installedAt` 用当前时间，格式 `YYYY-MM-DDTHH:MM:SS+0800`；`files` 的值必须是实际下载文件的完整 SHA256。）
+（`installedAt` 用当前时间，格式 `YYYY-MM-DDTHH:MM:SS+0800`；示例里的 hash 只写了前 8 位示意，`files` 的值必须写**完整** SHA256。）
 
 #### 方式 2：一行命令安装（脚本）
 
@@ -134,16 +135,17 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 需要告诉用户的事：
 
 - **新技能要新开会话才能看到**：Claude Code 在会话启动时加载技能列表——提醒用户**新开一个会话（或重启 Claude Code）**再输入 `/soul`
+- **当次会话怎么用**：如果用户装完就想在**本次会话**里用起来，直接读 `.claude/skills/<名字>/SKILL.md`，照着里面的流程执行即可；斜杠命令和自动触发要新会话才生效
 - **`.claude/` 与 git**：用 `git check-ignore .claude` 看看是否被忽略——忽略 = 记忆/人格仅本地保留；没忽略 = 会随仓库提交（团队共享）。**默认不要擅自改用户的 `.gitignore`**，把现状告诉用户即可
 - **不覆盖**：默认不覆盖已存在的文件（要覆盖才加 `--force`）；已有同名但内容不同的文件会提示「内容与模板不同 — 如需对比请手动 diff」；发现模板外 / 名称近似的已有技能会提示「可能功能重叠，请自行选择保留哪个」
 
 ### B. 完成 soul 专业化（安装后第一次）
 
-读取 `.claude/skills/soul/SKILL.md`。如果「身份卡」还是示例占位（出现「示例，改掉」「XXX 项目」等字样），按 soul 里的「🎯 首次专业化」执行：
+读取 `.claude/skills/soul/SKILL.md`。看「👤 身份卡」区块里有没有 `<!-- hhai:placeholder -->` 标记（有 = 还是占位模板），有则按 soul 里的「🎯 首次专业化」执行：
 
 1. **自主调研项目**：读 README / 目录结构 / 配置文件 / 核心代码，弄清项目是干什么的、技术栈、你该承担什么角色
 2. **采访式对话**（一次问 1-2 个，能用 AskUserQuestion 就用）：名字、角色、性格和说话风格、做事原则 / 禁忌
-3. **写回 soul**：把结果写入 `.claude/skills/soul/SKILL.md` 的身份卡和做事原则，删掉占位示例
+3. **写回 soul**：把结果写入 `.claude/skills/soul/SKILL.md` 的身份卡和做事原则，删掉占位示例和 `<!-- hhai:placeholder -->` 标记
 4. **顺手定制抽取规则**：打开 `.claude/memory/extract-rules.md`，根据调研到的项目技术栈，把三个表格里的示例关键词换成本项目相关的初始关键词（把「（补充你的领域关键词）」这类占位替掉）
 5. 告诉用户「soul 已完成专业化」并展示新人格
 
@@ -167,6 +169,7 @@ hhai-work 有新版本时，由**你来完成更新**：
    新版本**新增**的文件会自动补上，已有文件不会被覆盖
 2. **自己合并已有文件的更新**（安装脚本不会覆盖已存在文件）：
    - 可参考 `.claude/hhai-work.lock.json`（上次安装的文件与 SHA256）和远端 `templates/` 对比
+   - lock 里存的是**安装时模板文件的 SHA256**：对 `.claude/` 下的同名文件算当前 SHA256，和 lock 不一致就说明被用户定制过（典型：`soul/SKILL.md`、`extract-rules.md`），合并时要保留用户内容
    - 从远端获取 `templates/` 下的模板文件（下载仓库压缩包，或按需用 raw 地址读取）
    - 与项目 `.claude/` 下的同名文件逐个对比，把模板里的**新改动**合并进来
    - **必须保留用户的定制**：
