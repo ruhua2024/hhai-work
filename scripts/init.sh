@@ -117,7 +117,7 @@ copy_file() {
     if [[ "$(hash_file "$src")" = "$(hash_file "$dst")" ]]; then
       echo "⏭  跳过（已存在，内容一致）: $dst"
     else
-      echo "⏭  跳过（已存在，内容与模板不同 — 如需对比请手动 diff）: $dst"
+      echo "⏭  跳过（已存在，内容与模板不同 — 请对比差异并问用户是否合并）: $dst"
     fi
     record_local "$dst" "$key"
     return 0
@@ -213,7 +213,7 @@ LOCK_FILE="$TARGET/.claude/hhai-work.lock.json"
   echo "{"
   echo "  \"template\": \"hhai-work\","
   echo "  \"templateVersion\": \"$TEMPLATE_VERSION\","
-  echo "  \"installedAt\": \"$(date "+%Y-%m-%dT%H:%M:%S%z")\","
+  echo "  \"installedAt\": \"$(TZ=Asia/Shanghai date "+%Y-%m-%dT%H:%M:%S%z")\","
   echo "  \"source\": \"scripts/init.sh\","
   echo "  \"skills\": \"$SKILLS\","
   echo "  \"skillOverrides\": {},"
@@ -234,5 +234,6 @@ echo "接下来："
 echo "  0. 如果当前 Claude Code 会话里看不到新技能 → 新开一个会话（或重启 Claude Code）"
 echo "  1. 打开 .claude/skills/soul/SKILL.md，把「身份卡」改成你自己的人格（或直接让 AI 专业化）"
 echo "  2. （可选）打开 .claude/memory/extract-rules.md，补充你项目的抽取关键词"
-echo "  3. 在 Claude Code 里输入 /soul，开始第一次带记忆的工作"
-echo "  4. 干完活喊「存档」（或 /save-memory），把这次会话沉淀下来"
+echo "  3. 改完人格 / 抽取规则后，刷新 .claude/hhai-work.lock.json 的 localFiles（让 AI 顺手刷新即可）"
+echo "  4. 在 Claude Code 里输入 /soul，开始第一次带记忆的工作"
+echo "  5. 干完活喊「存档」（或 /save-memory），把这次会话沉淀下来"

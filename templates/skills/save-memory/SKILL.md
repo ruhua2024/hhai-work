@@ -26,10 +26,10 @@ description: 存档当前会话记忆。用户喊"存档"时触发：全量写�
 ### 第二步：全量写入 archive
 
 ```bash
-date "+%Y-%m-%d-%H-%M-%S"
+TZ=Asia/Shanghai date "+%Y-%m-%d-%H-%M-%S"
 ```
 
-文件：`.claude/memory/archive/{时间戳}.md`（如 `2026-12-23-21-30-05.md`，秒级避免重名覆盖）
+文件：`.claude/memory/archive/{时间戳}.md`（如 `2026-12-23-21-30-05.md`，秒级避免重名覆盖；时间统一按北京时间，容器 / UTC 环境别直接用 `date`）
 
 ```markdown
 # 对话存档：YYYY-MM-DD HH:MM

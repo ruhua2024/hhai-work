@@ -61,6 +61,7 @@
 | 团队共享的项目记忆 | **提交**到仓库，大家一起读、一起更新 |
 | 包含个人偏好 / 私人信息 | 把 `.claude/memory/` 加进 `.gitignore` |
 | 只提交部分 | 提交 `facts/`、`lessons/`，ignore `preferences/` 和 `archive/` |
+| 仓库公开、存档里可能带项目细节 | 单独把 `.claude/memory/archive/` 加进 `.gitignore`（会话全文存档，最可能含项目细节） |
 
 ⚠️ **任何情况下都不要把密码、密钥、Token 写进记忆文件**——尤其是会提交 git 的时候。
 

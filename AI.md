@@ -81,12 +81,21 @@ cp -rn templates/skills/. .claude/skills/
 
 （`archive/`、`facts/`、`lessons/`、`preferences/` 是空目录：git 不跟踪空目录，所以 `mkdir -p` 后要顺手 `touch` 一个 `.gitkeep`，否则提交推送后这 4 个目录会消失。）
 
+**同名技能怎么处理**（`.claude/skills/<技能名>/` 已存在时默认不覆盖，但**不要只说一句「跳过」就完事**）：
+
+- 内容与模板**一致**：直接沿用
+- 内容与模板**不同**（本地定制版）：告诉用户「已跳过：本地已有同名技能，内容与模板不同」，顺手对比说清差异（本地改了哪些 / 模板多了什么），再问用户**要不要把模板的新改进合并进来**——用户同意才合并（以本地文件为底，参考下面 D 节的合并清单），不要擅自覆盖
+- 名称不同、功能高度相似（如本地的 `yds` vs 模板的 `yd`）：**不新增模板技能**，同样说明差异并问用户是否合并，合并后在 lock 的 `skillOverrides` 记映射（`{"yd": "yds"}`）
+
 下载完后顺手生成版本清单 `.claude/hhai-work.lock.json`（以后更新对比用），写好这几个字段：
 
 - `templateVersion`：模板版本日期（取自模板文件头的 `<!-- hhai-work: YYYY-MM-DD -->`）
+- `skills`：本次选择的**模板技能集合**（方式 1 默认 `soul,save-memory,spec-solver,yd,add`），表示「安装范围」——同名已存在、被跳过没实际写入的也照列
 - `files`：**模板原始文件**的 SHA256（刚下载的 `.claude/<文件>` 就是模板原样；如果某个文件已存在被跳过，就用临时目录按上面地址另拉一份模板来算，**不要用本地被改过的文件**）
 - `localFiles`：`.claude/` 下**当前文件**的 SHA256（安装完直接对 `.claude/<文件>` 算）
 - `skillOverrides`：模板技能名 → 本地实际技能名的映射，默认 `{}`（例如项目里已有 `yds`、把模板 `yd` 合并进去了，就写 `{"yd": "yds"}`）
+
+`skills` 和 `files` 的关系：`skills` 是「要装哪些模板技能」（安装范围），`files` / `localFiles` 才是**文件清单**——只列 `.claude/` 里实际存在、纳入本模板管理的文件（从没装的如普通项目的 `DIARY.md`、未知技能不用列；同名已存在被跳过但本地文件还在的，照列——`files` 记模板原始 hash、`localFiles` 记本地当前 hash，两者不同就说明本地被定制过）。
 
 （`shasum -a 256 <文件>`，Linux 用 `sha256sum`）写成如下格式：
 
@@ -111,7 +120,9 @@ cp -rn templates/skills/. .claude/skills/
 }
 ```
 
-（`files` / `localFiles` 要把实际安装的文件**都列出**——普通项目跳过 DIARY.md 就不用列它；`installedAt` 用当前时间，格式 `YYYY-MM-DDTHH:MM:SS+0800`；所有 hash 都必须写**完整** 64 位 SHA256，不能省略。）
+（`files` / `localFiles` 要把实际安装的文件**都列出**——普通项目跳过 DIARY.md 就不用列它；`installedAt` 用当前时间，格式 `YYYY-MM-DDTHH:MM:SS+0800`，统一按北京时间算：`TZ=Asia/Shanghai date "+%Y-%m-%dT%H:%M:%S%z"`（容器 / 服务器是 UTC 时别直接 `date`，否则差 8 小时）；所有 hash 都必须写**完整** 64 位 SHA256，不能省略。）
+
+（安装后的定制步骤——soul 专业化、定制抽取规则——会改动 `skills/soul/SKILL.md`、`memory/extract-rules.md`。**定制结束后要刷新 lock 的 `localFiles`**（只重算被改文件的 SHA256，见下面 B 节），否则下次更新会把正常定制误判成「本地被篡改」、看不出是定制。）
 
 ✅ **安装完成的标志**：`.claude/hhai-work.lock.json` 已生成（方式 1 没生成就不算装完，补上）。
 
@@ -148,8 +159,8 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 
 - **新技能要新开会话才能看到**：Claude Code 在会话启动时加载技能列表——提醒用户**新开一个会话（或重启 Claude Code）**再输入 `/soul`
 - **当次会话怎么用**：如果用户装完就想在**本次会话**里用起来，直接读 `.claude/skills/<名字>/SKILL.md`，照着里面的流程执行即可；斜杠命令和自动触发要新会话才生效
-- **`.claude/` 与 git**：用 `git check-ignore .claude` 看看是否被忽略——忽略 = 记忆/人格仅本地保留；没忽略 = 会随仓库提交（团队共享）。**默认不要擅自改用户的 `.gitignore`**，把现状告诉用户即可
-- **不覆盖**：默认不覆盖已存在的文件（要覆盖才加 `--force`）；已有同名但内容不同的文件会提示「内容与模板不同 — 如需对比请手动 diff」；发现模板外 / 名称近似的已有技能会提示「可能功能重叠，请自行选择保留哪个」
+- **`.claude/` 与 git**：用 `git check-ignore .claude` 看看是否被忽略——忽略 = 记忆/人格仅本地保留；没忽略 = 会随仓库提交（团队共享）。公开 / 共享仓库要提醒一句：`.claude/memory/archive/` 是会话全文存档，可能包含项目细节，是否把它（或整个 `.claude/memory/`）加进 `.gitignore` 交给用户决定（CUSTOMIZE.md 有场景表）。**默认不要擅自改用户的 `.gitignore`**，把现状告诉用户即可
+- **不覆盖**：默认不覆盖已存在的文件（要覆盖才加 `--force`）；已有同名但内容不同的文件会提示「内容与模板不同 — 如需对比请手动 diff」；发现模板外 / 名称近似的已有技能会提示「可能功能重叠，请自行选择保留哪个」——**同名技能内容不同时别只报「已跳过」**，要按上文「同名技能怎么处理」说清差异并问用户是否合并
 - **关于 `allowed-tools`**：新版模板技能都**不再绑定 `allowed-tools`**（想限制工具可在自己项目里自行添加）；本地技能已有的 `allowed-tools` 绑定**保留不动**，不要主动删
 
 ### B. 完成 soul 专业化（安装后第一次）
@@ -160,7 +171,8 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 2. **采访式对话**（一次问 1-2 个，能用 AskUserQuestion 就用）：名字、角色、性格和说话风格、做事原则 / 禁忌
 3. **写回 soul**：把结果写入 `.claude/skills/soul/SKILL.md` 的身份卡和做事原则，删掉占位示例和 `<!-- hhai:placeholder -->` 标记
 4. **顺手定制抽取规则**：打开 `.claude/memory/extract-rules.md`，根据调研到的项目技术栈，把三个表格里的示例关键词换成本项目相关的初始关键词（把「（补充你的领域关键词）」这类占位替掉）
-5. 告诉用户「soul 已完成专业化」并展示新人格
+5. **刷新 lock 的 `localFiles`**：定制改了 `skills/soul/SKILL.md`、`memory/extract-rules.md`（及你可能改过的其他文件），把它们的 SHA256 更新到 `.claude/hhai-work.lock.json` 的 `localFiles`——不刷新的话下次更新会误判成「本地被篡改」/看不出是定制
+6. 告诉用户「soul 已完成专业化」并展示新人格
 
 ### C. 日常使用
 
