@@ -1,14 +1,9 @@
 ---
 name: add
 description: 对话式创建新技能（Skill）。当用户想把某个常用操作或流程固化成 Claude Code 技能时使用——AI 会像聊天一样问清「做什么、什么时候触发、怎么做、注意什么」，再按 Claude Code Skill 规范生成项目级技能 .claude/skills/<名字>/SKILL.md。修改已有技能也可以用它。触发词：add、创建技能、新增技能、加个技能、固化流程、生成技能。
-allowed-tools:
-  - Read
-  - Write
-  - Edit
-  - Glob
-  - Grep
-  - AskUserQuestion
 ---
+
+<!-- hhai-work: 2026-12-24 -->
 
 # add - 对话式创建技能
 

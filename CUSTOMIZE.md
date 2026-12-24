@@ -100,4 +100,4 @@ A：看项目里有没有 `.claude/memory/MEMORY.md` 和 `.claude/skills/soul/SK
 A：① 确认 `.claude/skills/soul/SKILL.md` 存在；② 重开一下 Claude Code 会话；③ 还是不行就直接说：「读取 `.claude/skills/soul/SKILL.md` 并按其启动流程执行」。
 
 **Q：VS Code 提示技能里的 `allowed-tools` 不支持？**
-A：部分技能（如 `save-memory` / `add`）的 frontmatter 里用了 `allowed-tools`（Claude Code 支持），部分编辑器的技能校验可能提示不支持，**不影响使用**；介意的话删掉对应 `allowed-tools:` 那几行即可。
+A：模板自带技能已不带 `allowed-tools`；如果你自己或 AI 给技能加了 `allowed-tools`（Claude Code 支持），部分编辑器的技能校验可能提示不支持，**不影响使用**；介意的话删掉对应 `allowed-tools:` 那几行即可。

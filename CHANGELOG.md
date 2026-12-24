@@ -9,3 +9,10 @@
 - spec-solver：去掉 `allowed-tools` 绑定；联网搜索 / 网页读取改为泛称（兼容 MCP 等环境工具）
 - 更新说明（AI.md D）：无 lock 基线时的处理、近似技能名（yd / yds）合并进已有技能、检查修正旧路径 / 死链
 - CUSTOMIZE FAQ：补 `allowed-tools` 在 VS Code 的提示说明
+- 模板文件开头加版本标记 `<!-- hhai-work: 2026-12-24 -->`（便于判断本地基于哪版）
+- 技能模板统一去掉 `allowed-tools` 绑定
+- lock 新增 `skillOverrides`（模板技能 ↔ 本地技能映射）与 `localFiles`（上次安装 / 合并后本地文件 SHA256），`init.sh` 自动写入
+- soul 模板加 `<!-- hhai:merge-start -->` / `<!-- hhai:merge-end -->` 人格定制区标记（更新时整段保留）
+- AI.md 更新节：补旧布局检查（旧版 `extract-rules.md` 在 `skills/save-memory/` 下）、远端 git 历史对比提示（clone 别用 `--depth 1`）、合并后更新 lock 与版本标记
+- save-memory：`MEMORY.md` 没有索引区块时的兜底做法
+- CHANGELOG 从 2026-12-24 起维护（更早版本未记录）

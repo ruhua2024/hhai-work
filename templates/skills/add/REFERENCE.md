@@ -1,3 +1,5 @@
+<!-- hhai-work: 2026-12-24 -->
+
 # 创建 Claude Code Skill 的最佳实践
 
 > 这是 `add` 技能生成新 Skill 时遵循的规范参考。

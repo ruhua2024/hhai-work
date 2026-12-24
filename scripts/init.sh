@@ -84,6 +84,20 @@ record_lock() {
   fi
 }
 
+# 记录本地当前文件的 sha256（localFiles）
+LOCAL_ENTRIES=""
+record_local() {
+  local dst="$1" key="$2"
+  local h
+  h="$(hash_file "$dst")"
+  if [[ -z "$LOCAL_ENTRIES" ]]; then
+    LOCAL_ENTRIES="    \"$key\": \"$h\""
+  else
+    LOCAL_ENTRIES="$LOCAL_ENTRIES,
+    \"$key\": \"$h\""
+  fi
+}
+
 # 复制单个文件：默认不覆盖已存在文件；跳过时给出「内容是否一致」的提示
 copy_file() {
   local src="$1" dst="$2" key="$3"
@@ -105,9 +119,11 @@ copy_file() {
     else
       echo "⏭  跳过（已存在，内容与模板不同 — 如需对比请手动 diff）: $dst"
     fi
+    record_local "$dst" "$key"
     return 0
   fi
   cp "$src" "$dst"
+  record_local "$dst" "$key"
   echo "✅ $dst"
 }
 
@@ -139,6 +155,13 @@ check_overlap() {
 echo "📦 安装 hhai-work 到: $TARGET"
 [[ $DRY_RUN -eq 1 ]] && echo "🔍 dry-run 模式：只显示将要做的事，不写入任何文件"
 echo ""
+
+# 旧布局提示：旧版曾把 extract-rules.md 放在 skills/save-memory/ 下
+if [[ -f "$TARGET/.claude/skills/save-memory/extract-rules.md" && ! -f "$TARGET/.claude/memory/extract-rules.md" ]]; then
+  echo "⚠️  发现旧布局文件: .claude/skills/save-memory/extract-rules.md（新版应在 .claude/memory/extract-rules.md）"
+  echo "    建议先迁移 / 合并到新位置，避免新旧两份规则并存"
+  echo ""
+fi
 
 # 1) 安装记忆系统模板 → <目标>/.claude/memory/
 echo "🧠 安装记忆系统..."
@@ -188,8 +211,12 @@ LOCK_FILE="$TARGET/.claude/hhai-work.lock.json"
   echo "  \"installedAt\": \"$(date "+%Y-%m-%dT%H:%M:%S%z")\","
   echo "  \"source\": \"scripts/init.sh\","
   echo "  \"skills\": \"$SKILLS\","
+  echo "  \"skillOverrides\": {},"
   echo "  \"files\": {"
   echo "$LOCK_ENTRIES"
+  echo "  },"
+  echo "  \"localFiles\": {"
+  echo "$LOCAL_ENTRIES"
   echo "  }"
   echo "}"
 } > "$LOCK_FILE"

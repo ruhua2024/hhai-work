@@ -1,13 +1,9 @@
 ---
 name: save-memory
 description: 存档当前会话记忆。用户喊"存档"时触发：全量写入 archive，同时增量抽取知识点到 facts/lessons/preferences，并更新索引。
-allowed-tools:
-  - Read
-  - Write
-  - Glob
-  - Grep
-  - Bash
 ---
+
+<!-- hhai-work: 2026-12-24 -->
 
 # 存档记忆技能
 
@@ -76,7 +72,7 @@ date "+%Y-%m-%d-%H-%M-%S"
 
 在 `.claude/memory/MEMORY.md` 的索引区块**最顶部**追加**一行**指针（**禁止追加正文**）。
 
-模板默认的索引区块叫「会话索引」；如果本项目 `MEMORY.md` 是别的结构（比如「最近更新」），**沿用项目现有的结构和格式，不要另起炉灶、不要覆盖已有内容**：
+模板默认的索引区块叫「会话索引」；如果本项目 `MEMORY.md` 是别的结构（比如「最近更新」），**沿用项目现有的结构和格式，不要另起炉灶、不要覆盖已有内容**。如果 `MEMORY.md` 连索引区块都没有：在合适位置（通常是顶部）加一个简短索引区块，或按现有结构找地方记一行指针——**不要重写或删除已有内容**：
 
 ```markdown
 - YYYY-MM-DD HH:MM — 一句话标题 → `archive/YYYY-MM-DD-HH-MM-SS.md`
