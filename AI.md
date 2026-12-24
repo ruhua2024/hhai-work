@@ -41,7 +41,7 @@ skills/add/SKILL.md
 skills/add/REFERENCE.md
 ```
 
-（其中 `skills/soul/references/DIARY.md` 是给「个人经历档案库 / AI 日记」类项目的参考规范；普通项目**可以不下载**、lock 里也不用列它；不小心装了也可以忽略或删掉。）
+（其中 `skills/soul/references/DIARY.md` 是给「个人经历档案库 / AI 日记」类项目的参考规范，只是**从零起步的脚手架**；普通项目**可以不下载**、lock 里也不用列它；项目已有自己的日记规范也跳过；不小心装了可以忽略或删掉。）
 
 按需逐个拉取（不依赖 unzip / tar）：
 
@@ -142,7 +142,7 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 - `.claude/memory/` — 记忆系统：`MEMORY.md`（索引）/ `current.md`（当前会话）/ `extract-rules.md`（抽取规则）/ `archive/` / `facts/` / `lessons/` / `preferences/`
 - `.claude/skills/` — 5 个技能：`soul` / `save-memory` / `spec-solver` / `yd` / `add`
 - `.claude/hhai-work.lock.json` — 版本清单：模板版本（`templateVersion`）、模板原始 SHA256（`files`）、本地当前 SHA256（`localFiles`）、技能映射（`skillOverrides`）+ 时间（以后更新对比用；方式 1、方式 2 都会生成）
-- 模板文件开头带版本标记 `<!-- hhai-work: YYYY-MM-DD -->`（方便一眼看出本地基于哪版）
+- 模板文件开头带版本标记 `<!-- hhai-work: YYYY-MM-DD -->`（方便一眼看出本地基于哪版；落位约定：带 frontmatter 的技能文件放在 `---` 之后第一行，其他 Markdown 放文件第一行）
 
 需要告诉用户的事：
 
@@ -150,7 +150,7 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 - **当次会话怎么用**：如果用户装完就想在**本次会话**里用起来，直接读 `.claude/skills/<名字>/SKILL.md`，照着里面的流程执行即可；斜杠命令和自动触发要新会话才生效
 - **`.claude/` 与 git**：用 `git check-ignore .claude` 看看是否被忽略——忽略 = 记忆/人格仅本地保留；没忽略 = 会随仓库提交（团队共享）。**默认不要擅自改用户的 `.gitignore`**，把现状告诉用户即可
 - **不覆盖**：默认不覆盖已存在的文件（要覆盖才加 `--force`）；已有同名但内容不同的文件会提示「内容与模板不同 — 如需对比请手动 diff」；发现模板外 / 名称近似的已有技能会提示「可能功能重叠，请自行选择保留哪个」
-- **关于 `allowed-tools`**：新版模板技能都**不再绑定 `allowed-tools`**（想限制工具可在自己项目里自行添加）
+- **关于 `allowed-tools`**：新版模板技能都**不再绑定 `allowed-tools`**（想限制工具可在自己项目里自行添加）；本地技能已有的 `allowed-tools` 绑定**保留不动**，不要主动删
 
 ### B. 完成 soul 专业化（安装后第一次）
 
@@ -178,25 +178,31 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 
 hhai-work 有新版本时，由**你来完成更新**：
 
-1. 先在用户的项目根目录重新运行安装命令（Gitee 优先，命令见上面 A 节）——
-   新版本**新增**的文件会自动补上，已有文件不会被覆盖
+1. 更新前先摸清本地基线（**不一定非要跑安装脚本**：也可以直接把远端 `templates/` 用 curl 下到临时目录逐文件对比；跑安装命令只是帮忙补新增文件）：
+   - **没有 `.claude/hhai-work.lock.json`（无基线）**：先如实告诉用户「无 lock 基线，只能人工逐个对比」，再用这几条「认领版本」：
+     - 文件头有 `<!-- hhai-work: YYYY-MM-DD -->` → 新模板（2026-12-24 起，版本日期见标记）
+     - `extract-rules.md` 在 `.claude/memory/` → 新布局；在 `.claude/skills/save-memory/` → 旧布局
+     - 技能 frontmatter 有 `allowed-tools` → 旧版（去掉绑定之前）
+     - soul 里没有 `<!-- hhai:merge-start -->` → 旧版 soul 或整篇自定义 soul
+     再结合 [CHANGELOG.md](CHANGELOG.md) 了解改动；如果是 12-24 之前的旧版，重点检查后来才补进模板的关键内容本地有没有（凭据不入文档、拍板事项人话汇报、save-memory 沿用项目结构等），逐条核对后合并
    - **旧布局检查**（已知旧路径 → 新路径）：
      - `.claude/skills/save-memory/extract-rules.md` → `.claude/memory/extract-rules.md`
-     发现旧路径有文件时：先把它移到新位置（`git mv` 或复制），再与新版模板合并（**保留项目定制的关键词**，不要直接删旧文件让脚本补一份通用模板），迁移完在 lock 里记录；以下同类的旧路径也按这个办法处理
-   - 如果发现本地**没有 `.claude/hhai-work.lock.json`**：说明之前不是按本说明装的、没有基线——先如实告诉用户「无 lock 基线，只能人工逐个对比」，再结合 [CHANGELOG.md](CHANGELOG.md) 和模板文件头的 `<!-- hhai-work: YYYY-MM-DD -->` 版本标记判断差异，谨慎合并
+     发现旧路径有文件时：先把它移到新位置（`git mv` 或复制），再与新版模板合并（**保留项目定制的关键词**，不要直接删旧文件让脚本补一份通用模板）；移动后**强制 `grep -rn "extract-rules" .claude/`**，把引用它的地方一起改（如 save-memory/SKILL.md 里的裸文件名）；迁移完在 lock 里记录
    - 先列出本地 `.claude/skills/` 已有技能：如果发现**同名或近似名**技能（名称 / 描述高度相似，比如模板 `yd` vs 本项目的 `yds`）——**不要新增模板技能**，把模板里的新改进合并进已有技能，并把映射记进 lock 的 `skillOverrides`（如 `{"yd": "yds"}`），在汇报里说明。
      合并近似技能检查清单：
      1. 以本地技能文件为底——保留项目定制段、特有流程、触发词
      2. 把模板里的新增改进并入对应章节，删掉重复内容
      3. 顺手修掉旧路径 / 旧机器路径 / 旧仓库名
      4. 更新文件头版本标记，记 `skillOverrides`
+   - 本地已有的 `allowed-tools` 绑定：**保留不动**，不要主动删（可能是项目特性，比如绑定了自己的 MCP 工具）
 2. **自己合并已有文件的更新**（安装脚本不会覆盖已存在文件）：
    - `.claude/hhai-work.lock.json` 里：`files` 是**上次安装的模板原始 SHA256**，和远端 `templates/` 新模板比对 → 看模板改了哪些文件；`localFiles` 是上次安装 / 合并后**本地文件的 SHA256**，和 `.claude/` 当前文件比对 → 看那次之后用户有没有再改过（不一致 = 被定制过，典型：`soul/SKILL.md`、`extract-rules.md`），合并时要保留用户内容
-   - `memory/MEMORY.md`、`memory/current.md` 是项目持续使用的记忆（结构常与模板不同），它们的 hash 和 lock 不一致属**正常预期**，更新时不要覆盖
+   - `memory/MEMORY.md`、`memory/current.md` 是项目持续使用的记忆：**永不覆盖、也不参与合并判断**（hash 和 lock 不一致属**正常预期**）；lock 里即使列了它们，也只当安装基线看
    - 从远端获取 `templates/` 下的模板文件（下载仓库压缩包，或按需用 raw 地址读取）；远端是 git 仓库，需要看某个文件的改动历史时，全量 clone（**不要 `--depth 1`**），用 `git log -- templates/<文件>` 找本地旧版对应的 commit 做三方对比
    - 与项目 `.claude/` 下的同名文件逐个对比，把模板里的**新改动**合并进来
    - **必须保留用户的定制**：
      - `soul/SKILL.md`：`<!-- hhai:merge-start -->` 与 `<!-- hhai:merge-end -->` 之间是用户人格定制区，**整段保留本地内容**，只合并标记之外的改动。本地旧版没有这些标记时：按「身份卡 / 性格与做事方式 / 做事原则」区块识别并保留，并顺手补上标记——`<!-- hhai:merge-start -->` 放在身份卡（或自定义人格区）标题上一行，`<!-- hhai:merge-end -->` 放在自定义内容末尾（通常是「记忆系统」章节之前）
+     - **本地 soul 整篇都是自写、和模板骨架零重合时**：整篇当作人格 / 自定义区包进 merge 标记，只把模板的启动流程（Step 0-3）作为外来块并入；并注意改写 Step 0 的「首次专业化」引用——已专业化的项目没有占位标记，那段不会触发，留着是悬空引用，删掉或改成已专业化说明
      - `.claude/memory/` 下的记忆永远不改
      - `.claude/memory/MEMORY.md` / `current.md` 如果项目已有自己的结构（区块名、字段不同），**沿用项目现有结构**，不要用模板字段覆盖
    - 更新时顺手检查并修正明显的旧路径 / 死链（旧机器路径、已改名的路径）

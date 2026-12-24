@@ -18,3 +18,4 @@
 - CHANGELOG 从 2026-12-24 起维护（更早版本未记录）
 - lock 增加 `templateVersion`（取自模板文件头版本标记）；`init.sh` 自动写入
 - AI.md：明确「生成 lock = 安装完成标志」；旧布局给「已知旧路径 → 新路径」清单与合并迁移做法；近似技能合并给检查清单；旧版 soul 补 merge 标记的识别办法；MEMORY / current 哈希不一致属正常预期；DIARY.md 普通项目可不下载
+- AI.md D 节（老项目 / 深度定制分支）：无基线时「认领版本」清单 + 12-24 前关键内容核对；更新可不跑安装脚本（curl 模板到临时目录逐文件对比）；旧布局迁移后强制 `grep -rn "extract-rules" .claude/` 改引用；本地已有 `allowed-tools` 保留不动；`MEMORY.md` / `current.md` 永不覆盖且不参与合并判断；整篇自定义 soul 的合并方式与 Step 0 悬空引用处理；DIARY.md 只是脚手架（已有规范就跳过）；版本标记落位约定
