@@ -41,6 +41,8 @@ skills/add/SKILL.md
 skills/add/REFERENCE.md
 ```
 
+（其中 `skills/soul/references/DIARY.md` 是给「个人经历档案库 / AI 日记」类项目的参考规范；普通项目用不到，可以忽略或删掉。）
+
 按需逐个拉取（不依赖 unzip / tar）：
 
 - **Gitee**（优先）：`https://gitee.com/candlesmeet_0/hhai-work/raw/main/templates/<文件>`
@@ -79,7 +81,7 @@ cp -rn templates/skills/. .claude/skills/
 
 （`archive/`、`facts/`、`lessons/`、`preferences/` 是空目录：git 不跟踪空目录，所以 `mkdir -p` 后要顺手 `touch` 一个 `.gitkeep`，否则提交推送后这 4 个目录会消失。）
 
-下载完后顺手生成版本清单 `.claude/hhai-work.lock.json`（以后更新对比用）：对上面 10 个文件逐个算 SHA256（`shasum -a 256 .claude/<文件>`，Linux 用 `sha256sum`），写成如下格式：
+下载完后顺手生成版本清单 `.claude/hhai-work.lock.json`（以后更新对比用）：对**模板原始文件**逐个算 SHA256（刚下载的 `.claude/<文件>` 就是模板原样；如果某个文件已存在被跳过，就用临时目录按上面地址另拉一份模板来算，**不要用本地被改过的文件**），写成如下格式：
 
 ```json
 {
@@ -167,14 +169,18 @@ hhai-work 有新版本时，由**你来完成更新**：
 
 1. 先在用户的项目根目录重新运行安装命令（Gitee 优先，命令见上面 A 节）——
    新版本**新增**的文件会自动补上，已有文件不会被覆盖
+   - 如果发现本地**没有 `.claude/hhai-work.lock.json`**：说明之前不是按本说明装的、没有基线——先如实告诉用户「无 lock 基线，只能人工逐个对比」，再结合 [CHANGELOG.md](CHANGELOG.md) 了解改了什么，谨慎合并
+   - 先列出本地 `.claude/skills/` 已有技能：如果发现**同名或近似名**技能（名称 / 描述高度相似，比如模板 `yd` vs 本项目的 `yds`）——**不要新增模板技能**，把模板里的新改进合并进已有技能，并在汇报里说明
 2. **自己合并已有文件的更新**（安装脚本不会覆盖已存在文件）：
-   - 可参考 `.claude/hhai-work.lock.json`（上次安装的文件与 SHA256）和远端 `templates/` 对比
-   - lock 里存的是**安装时模板文件的 SHA256**：对 `.claude/` 下的同名文件算当前 SHA256，和 lock 不一致就说明被用户定制过（典型：`soul/SKILL.md`、`extract-rules.md`），合并时要保留用户内容
+   - 可参考 `.claude/hhai-work.lock.json`（上次安装的模板文件与 SHA256）和远端 `templates/` 对比
+   - lock 里存的是**模板原始文件的 SHA256**：对 `.claude/` 下的同名文件算当前 SHA256，和 lock 不一致就说明被用户定制过（典型：`soul/SKILL.md`、`extract-rules.md`），合并时要保留用户内容
    - 从远端获取 `templates/` 下的模板文件（下载仓库压缩包，或按需用 raw 地址读取）
    - 与项目 `.claude/` 下的同名文件逐个对比，把模板里的**新改动**合并进来
    - **必须保留用户的定制**：
      - `soul/SKILL.md` 里的身份卡、做事原则（用户的人格）不能动
      - `.claude/memory/` 下的记忆永远不改
+     - `.claude/memory/MEMORY.md` / `current.md` 如果项目已有自己的结构（区块名、字段不同），**沿用项目现有结构**，不要用模板字段覆盖
+   - 更新时顺手检查并修正明显的旧路径 / 死链（旧机器路径、已改名的路径）
    - 合并完向用户说明：改了哪些文件、合并了什么
 3. 这次的更新内容可以参考 [CHANGELOG.md](CHANGELOG.md)
 4. 不确定的地方先问用户；不要删除用户文件；`--force` 必须先征得用户同意
