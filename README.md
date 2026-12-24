@@ -75,7 +75,7 @@
 4. 把下面这句话发给 AI：
 
 ```text
-请阅读 https://gitee.com/candlesmeet_0/hhai-work/raw/main/AI.md ，按里面说的帮我安装并使用 hhai-work。（GitHub 版：https://raw.githubusercontent.com/ruhua2024/hhai-work/main/AI.md ）
+请用 curl 读取 https://gitee.com/candlesmeet_0/hhai-work/raw/main/AI.md ，按里面说的帮我安装并使用 hhai-work。（GitHub 版：https://raw.githubusercontent.com/ruhua2024/hhai-work/main/AI.md ）
 ```
 
 `AI.md` 是专门写给 AI 看的说明（安装命令、首次专业化、日常用法、规则），它会照着自己做。
@@ -133,7 +133,7 @@
 hhai-work 有新版本时，打开你的项目文件夹，进入 Claude Code，把下面这句话发给 AI：
 
 ```text
-按 https://gitee.com/candlesmeet_0/hhai-work/raw/main/AI.md 的「D. 更新」说明，帮我更新本项目的 hhai-work。（GitHub 版：https://raw.githubusercontent.com/ruhua2024/hhai-work/main/AI.md ）
+请用 curl 读取 https://gitee.com/candlesmeet_0/hhai-work/raw/main/AI.md 的「D. 更新」说明，帮我更新本项目的 hhai-work。（GitHub 版：https://raw.githubusercontent.com/ruhua2024/hhai-work/main/AI.md ）
 ```
 
 更新时会发生什么：

@@ -78,6 +78,31 @@ cp -rn templates/skills/. .claude/skills/
 
 （`archive/`、`facts/`、`lessons/`、`preferences/` 是空目录，`mkdir -p` 建好即可。）
 
+下载完后顺手生成版本清单 `.claude/hhai-work.lock.json`（以后更新对比用）：对上面 10 个文件逐个算 SHA256（`shasum -a 256 .claude/<文件>`，Linux 用 `sha256sum`），写成如下格式：
+
+```json
+{
+  "template": "hhai-work",
+  "installedAt": "2026-12-23T22:39:13+0800",
+  "source": "AI.md 方式 1",
+  "skills": "soul,save-memory,spec-solver,yd,add",
+  "files": {
+    "memory/MEMORY.md": "28fb6a09...（该文件 SHA256）",
+    "memory/current.md": "5bb2e6f9...",
+    "memory/extract-rules.md": "8f5dad51...",
+    "skills/soul/SKILL.md": "f43b7914...",
+    "skills/soul/references/DIARY.md": "aed237b2...",
+    "skills/save-memory/SKILL.md": "0d9bb18f...",
+    "skills/spec-solver/SKILL.md": "badc15ea...",
+    "skills/yd/SKILL.md": "7c1031b1...",
+    "skills/add/SKILL.md": "c313d85f...",
+    "skills/add/REFERENCE.md": "a6cb90dd..."
+  }
+}
+```
+
+（`installedAt` 用当前时间，格式 `YYYY-MM-DDTHH:MM:SS+0800`；`files` 的值必须是实际下载文件的完整 SHA256。）
+
 #### 方式 2：一行命令安装（脚本）
 
 ```bash
@@ -104,7 +129,7 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 
 - `.claude/memory/` — 记忆系统：`MEMORY.md`（索引）/ `current.md`（当前会话）/ `extract-rules.md`（抽取规则）/ `archive/` / `facts/` / `lessons/` / `preferences/`
 - `.claude/skills/` — 5 个技能：`soul` / `save-memory` / `spec-solver` / `yd` / `add`
-- `.claude/hhai-work.lock.json` — 版本清单：记录安装了哪些模板文件 + 各自 SHA256 + 时间（以后更新对比用）
+- `.claude/hhai-work.lock.json` — 版本清单：记录安装了哪些模板文件 + 各自 SHA256 + 时间（以后更新对比用；方式 1、方式 2 都会生成）
 
 需要告诉用户的事：
 
