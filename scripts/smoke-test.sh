@@ -61,10 +61,10 @@ if [ -f "$TMP_TARGET/.claude/hhai-work.lock.json" ] && grep -q '"template": "hha
 else
   fail "缺少版本清单 .claude/hhai-work.lock.json"
 fi
-if grep -q '"localFiles"' "$TMP_TARGET/.claude/hhai-work.lock.json" && grep -q '"skillOverrides"' "$TMP_TARGET/.claude/hhai-work.lock.json"; then
-  pass "lock 含 localFiles 与 skillOverrides"
+if grep -q '"templateVersion"' "$TMP_TARGET/.claude/hhai-work.lock.json" && grep -q '"localFiles"' "$TMP_TARGET/.claude/hhai-work.lock.json" && grep -q '"skillOverrides"' "$TMP_TARGET/.claude/hhai-work.lock.json"; then
+  pass "lock 含 templateVersion / localFiles / skillOverrides"
 else
-  fail "lock 缺少 localFiles 或 skillOverrides"
+  fail "lock 缺少 templateVersion / localFiles / skillOverrides"
 fi
 
 echo ""

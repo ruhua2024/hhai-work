@@ -41,7 +41,7 @@ skills/add/SKILL.md
 skills/add/REFERENCE.md
 ```
 
-（其中 `skills/soul/references/DIARY.md` 是给「个人经历档案库 / AI 日记」类项目的参考规范；普通项目用不到，可以忽略或删掉。）
+（其中 `skills/soul/references/DIARY.md` 是给「个人经历档案库 / AI 日记」类项目的参考规范；普通项目**可以不下载**、lock 里也不用列它；不小心装了也可以忽略或删掉。）
 
 按需逐个拉取（不依赖 unzip / tar）：
 
@@ -83,6 +83,7 @@ cp -rn templates/skills/. .claude/skills/
 
 下载完后顺手生成版本清单 `.claude/hhai-work.lock.json`（以后更新对比用），写好这几个字段：
 
+- `templateVersion`：模板版本日期（取自模板文件头的 `<!-- hhai-work: YYYY-MM-DD -->`）
 - `files`：**模板原始文件**的 SHA256（刚下载的 `.claude/<文件>` 就是模板原样；如果某个文件已存在被跳过，就用临时目录按上面地址另拉一份模板来算，**不要用本地被改过的文件**）
 - `localFiles`：`.claude/` 下**当前文件**的 SHA256（安装完直接对 `.claude/<文件>` 算）
 - `skillOverrides`：模板技能名 → 本地实际技能名的映射，默认 `{}`（例如项目里已有 `yds`、把模板 `yd` 合并进去了，就写 `{"yd": "yds"}`）
@@ -92,6 +93,7 @@ cp -rn templates/skills/. .claude/skills/
 ```json
 {
   "template": "hhai-work",
+  "templateVersion": "2026-12-24",
   "installedAt": "2026-12-23T22:39:13+0800",
   "source": "AI.md 方式 1",
   "skills": "soul,save-memory,spec-solver,yd,add",
@@ -109,7 +111,9 @@ cp -rn templates/skills/. .claude/skills/
 }
 ```
 
-（`files` / `localFiles` 要把上面 10 个文件**都列出**；`installedAt` 用当前时间，格式 `YYYY-MM-DDTHH:MM:SS+0800`；所有 hash 都必须写**完整** 64 位 SHA256，不能省略。）
+（`files` / `localFiles` 要把实际安装的文件**都列出**——普通项目跳过 DIARY.md 就不用列它；`installedAt` 用当前时间，格式 `YYYY-MM-DDTHH:MM:SS+0800`；所有 hash 都必须写**完整** 64 位 SHA256，不能省略。）
+
+✅ **安装完成的标志**：`.claude/hhai-work.lock.json` 已生成（方式 1 没生成就不算装完，补上）。
 
 #### 方式 2：一行命令安装（脚本）
 
@@ -137,7 +141,7 @@ bash <(curl -fsSL https://gitee.com/candlesmeet_0/hhai-work/raw/main/install.sh)
 
 - `.claude/memory/` — 记忆系统：`MEMORY.md`（索引）/ `current.md`（当前会话）/ `extract-rules.md`（抽取规则）/ `archive/` / `facts/` / `lessons/` / `preferences/`
 - `.claude/skills/` — 5 个技能：`soul` / `save-memory` / `spec-solver` / `yd` / `add`
-- `.claude/hhai-work.lock.json` — 版本清单：模板原始 SHA256（`files`）、本地当前 SHA256（`localFiles`）、技能映射（`skillOverrides`）+ 时间（以后更新对比用；方式 1、方式 2 都会生成）
+- `.claude/hhai-work.lock.json` — 版本清单：模板版本（`templateVersion`）、模板原始 SHA256（`files`）、本地当前 SHA256（`localFiles`）、技能映射（`skillOverrides`）+ 时间（以后更新对比用；方式 1、方式 2 都会生成）
 - 模板文件开头带版本标记 `<!-- hhai-work: YYYY-MM-DD -->`（方便一眼看出本地基于哪版）
 
 需要告诉用户的事：
@@ -176,19 +180,27 @@ hhai-work 有新版本时，由**你来完成更新**：
 
 1. 先在用户的项目根目录重新运行安装命令（Gitee 优先，命令见上面 A 节）——
    新版本**新增**的文件会自动补上，已有文件不会被覆盖
-   - **旧布局检查**：安装前先查旧版可能放错位置的文件（如旧版曾把 `extract-rules.md` 放在 `.claude/skills/save-memory/`，新版标准位置是 `.claude/memory/extract-rules.md`）；发现旧路径有文件时先迁移 / 合并到新位置（`git mv` 或手动移动后合并），**不要**让安装脚本在新位置再补一份通用模板导致两份并存
+   - **旧布局检查**（已知旧路径 → 新路径）：
+     - `.claude/skills/save-memory/extract-rules.md` → `.claude/memory/extract-rules.md`
+     发现旧路径有文件时：先把它移到新位置（`git mv` 或复制），再与新版模板合并（**保留项目定制的关键词**，不要直接删旧文件让脚本补一份通用模板），迁移完在 lock 里记录；以下同类的旧路径也按这个办法处理
    - 如果发现本地**没有 `.claude/hhai-work.lock.json`**：说明之前不是按本说明装的、没有基线——先如实告诉用户「无 lock 基线，只能人工逐个对比」，再结合 [CHANGELOG.md](CHANGELOG.md) 和模板文件头的 `<!-- hhai-work: YYYY-MM-DD -->` 版本标记判断差异，谨慎合并
-   - 先列出本地 `.claude/skills/` 已有技能：如果发现**同名或近似名**技能（名称 / 描述高度相似，比如模板 `yd` vs 本项目的 `yds`）——**不要新增模板技能**，把模板里的新改进合并进已有技能，并把映射记进 lock 的 `skillOverrides`（如 `{"yd": "yds"}`），在汇报里说明
+   - 先列出本地 `.claude/skills/` 已有技能：如果发现**同名或近似名**技能（名称 / 描述高度相似，比如模板 `yd` vs 本项目的 `yds`）——**不要新增模板技能**，把模板里的新改进合并进已有技能，并把映射记进 lock 的 `skillOverrides`（如 `{"yd": "yds"}`），在汇报里说明。
+     合并近似技能检查清单：
+     1. 以本地技能文件为底——保留项目定制段、特有流程、触发词
+     2. 把模板里的新增改进并入对应章节，删掉重复内容
+     3. 顺手修掉旧路径 / 旧机器路径 / 旧仓库名
+     4. 更新文件头版本标记，记 `skillOverrides`
 2. **自己合并已有文件的更新**（安装脚本不会覆盖已存在文件）：
    - `.claude/hhai-work.lock.json` 里：`files` 是**上次安装的模板原始 SHA256**，和远端 `templates/` 新模板比对 → 看模板改了哪些文件；`localFiles` 是上次安装 / 合并后**本地文件的 SHA256**，和 `.claude/` 当前文件比对 → 看那次之后用户有没有再改过（不一致 = 被定制过，典型：`soul/SKILL.md`、`extract-rules.md`），合并时要保留用户内容
+   - `memory/MEMORY.md`、`memory/current.md` 是项目持续使用的记忆（结构常与模板不同），它们的 hash 和 lock 不一致属**正常预期**，更新时不要覆盖
    - 从远端获取 `templates/` 下的模板文件（下载仓库压缩包，或按需用 raw 地址读取）；远端是 git 仓库，需要看某个文件的改动历史时，全量 clone（**不要 `--depth 1`**），用 `git log -- templates/<文件>` 找本地旧版对应的 commit 做三方对比
    - 与项目 `.claude/` 下的同名文件逐个对比，把模板里的**新改动**合并进来
    - **必须保留用户的定制**：
-     - `soul/SKILL.md`：`<!-- hhai:merge-start -->` 与 `<!-- hhai:merge-end -->` 之间是用户人格定制区，**整段保留本地内容**，只合并标记之外的改动（本地旧版没有标记时，按「身份卡 / 性格与做事方式 / 做事原则」区块识别并保留）
+     - `soul/SKILL.md`：`<!-- hhai:merge-start -->` 与 `<!-- hhai:merge-end -->` 之间是用户人格定制区，**整段保留本地内容**，只合并标记之外的改动。本地旧版没有这些标记时：按「身份卡 / 性格与做事方式 / 做事原则」区块识别并保留，并顺手补上标记——`<!-- hhai:merge-start -->` 放在身份卡（或自定义人格区）标题上一行，`<!-- hhai:merge-end -->` 放在自定义内容末尾（通常是「记忆系统」章节之前）
      - `.claude/memory/` 下的记忆永远不改
      - `.claude/memory/MEMORY.md` / `current.md` 如果项目已有自己的结构（区块名、字段不同），**沿用项目现有结构**，不要用模板字段覆盖
    - 更新时顺手检查并修正明显的旧路径 / 死链（旧机器路径、已改名的路径）
-   - **合并完更新 lock 和版本标记**：把 `files` 换成新模板的 SHA256、`localFiles` 换成合并后本地文件的 SHA256、`skillOverrides` 保持 / 更新映射，并把被合并文件头的 `<!-- hhai-work: YYYY-MM-DD -->` 更新为远端模板的日期
+   - **合并完更新 lock 和版本标记**：把 `templateVersion` / `files` 换成新模板的值、`localFiles` 换成合并后本地文件的 SHA256、`skillOverrides` 保持 / 更新映射，并把被合并文件头的 `<!-- hhai-work: YYYY-MM-DD -->` 更新为远端模板的日期
    - 合并完向用户说明：改了哪些文件、合并了什么
 3. 这次的更新内容可以参考 [CHANGELOG.md](CHANGELOG.md)
 4. 不确定的地方先问用户；不要删除用户文件；`--force` 必须先征得用户同意

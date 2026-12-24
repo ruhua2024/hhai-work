@@ -152,6 +152,10 @@ check_overlap() {
   done
 }
 
+# 模板版本日期（取自模板文件头的 <!-- hhai-work: YYYY-MM-DD --> 标记）
+TEMPLATE_VERSION="$(grep -m1 -o 'hhai-work: [0-9-]*' "$TEMPLATES_DIR/memory/MEMORY.md" 2>/dev/null | sed 's/hhai-work: //' || true)"
+TEMPLATE_VERSION="${TEMPLATE_VERSION:-unknown}"
+
 echo "📦 安装 hhai-work 到: $TARGET"
 [[ $DRY_RUN -eq 1 ]] && echo "🔍 dry-run 模式：只显示将要做的事，不写入任何文件"
 echo ""
@@ -208,6 +212,7 @@ LOCK_FILE="$TARGET/.claude/hhai-work.lock.json"
 {
   echo "{"
   echo "  \"template\": \"hhai-work\","
+  echo "  \"templateVersion\": \"$TEMPLATE_VERSION\","
   echo "  \"installedAt\": \"$(date "+%Y-%m-%dT%H:%M:%S%z")\","
   echo "  \"source\": \"scripts/init.sh\","
   echo "  \"skills\": \"$SKILLS\","

@@ -16,3 +16,5 @@
 - AI.md 更新节：补旧布局检查（旧版 `extract-rules.md` 在 `skills/save-memory/` 下）、远端 git 历史对比提示（clone 别用 `--depth 1`）、合并后更新 lock 与版本标记
 - save-memory：`MEMORY.md` 没有索引区块时的兜底做法
 - CHANGELOG 从 2026-12-24 起维护（更早版本未记录）
+- lock 增加 `templateVersion`（取自模板文件头版本标记）；`init.sh` 自动写入
+- AI.md：明确「生成 lock = 安装完成标志」；旧布局给「已知旧路径 → 新路径」清单与合并迁移做法；近似技能合并给检查清单；旧版 soul 补 merge 标记的识别办法；MEMORY / current 哈希不一致属正常预期；DIARY.md 普通项目可不下载
